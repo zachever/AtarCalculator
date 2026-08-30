@@ -19,6 +19,31 @@ let startingYear = 2021
 
 let adjustmentFactor = 0
 
+//first two columns are the subject and raw score, the rest are one per scaling report year
+let years = []
+for (let i = 0; i < elementsPerRow - 2; i++) {
+    years.push(startingYear + i)
+}
+//short labels shown above each cell on mobile, where the header row is hidden
+let shortHeaders = ["Subject", "Raw"].concat(years)
+
+//the breakpoint below which the grid is rebuilt as a stack of cards
+let mobileLayout = window.matchMedia("(max-width: 900px)")
+
+let adjustmentRow = undefined
+let adjustmentTextCell = undefined
+let adjustmentSliderCell = undefined
+let aggregateRow = undefined
+let atarRow = undefined
+
+function addRow(className, parent=container){
+    let row = document.createElement("div")
+    row.classList.add("row")
+    row.classList.add(className)
+    parent.appendChild(row)
+    return row
+}
+
 class Subject{
     constructor(compulsoryEnglish=false){
         this.cells = []
@@ -71,7 +96,7 @@ function handleTyping(text, input, subjectObj){
     if(perfectMatch){
         input.value = perfectMatch.subjectName
         subjectObj.subject = perfectMatch
-        updateScaledScores(subjectObj)
+        populatePage()
         return
     }
     activateDropDown(input.parentElement)
@@ -111,7 +136,7 @@ function populatePage(){
                         if (scaledSS < 0){
                             scaledSS = 0
                         }
-                        cell.innerText = scaledSS
+                        cell.innerText = scaledSS.toFixed(1)
                         subjectObj.scaledSS.push(scaledSS)
                         break
                     }
@@ -124,7 +149,7 @@ function populatePage(){
                         scaledSS = 0
                     }
                     subjectObj.scaledSS.push(scaledSS)
-                    cell.innerText = scaledSS
+                    cell.innerText = scaledSS.toFixed(1)
                     break
                 }
             }
@@ -227,6 +252,10 @@ function createSubjectCell(columnIndex, cell, subjectObj, rowNum){
         case 0:
             let input = document.createElement("input")
             input.type = "text"
+            input.placeholder = subjectObj.compulsoryEnglish ? "English subject" : "Search a subject"
+            input.autocomplete = "off"
+            input.spellcheck = false
+            input.setAttribute("enterkeyhint", "done")
             if(localStorage.getItem(`subjectName_${rowNum}`)){
                 input.value = localStorage.getItem(`subjectName_${rowNum}`)
             }
@@ -238,12 +267,15 @@ function createSubjectCell(columnIndex, cell, subjectObj, rowNum){
                 let text = event.target.value
                 handleTyping(text, input, subjectObj)
             })
+            cell.classList.add("subjectCell")
             cell.appendChild(input)
             break
         //add raw score input
         case 1:
             let rangeField = document.createElement("input")
             rangeField.type = "number"
+            rangeField.setAttribute("inputmode", "numeric")
+            rangeField.setAttribute("aria-label", "Raw study score")
             rangeField.min = 0
             rangeField.max = 50
             rangeField.value = 30
@@ -258,17 +290,22 @@ function createSubjectCell(columnIndex, cell, subjectObj, rowNum){
                 }
                 populatePage()
             })
+            cell.classList.add("rawScoreCell")
             cell.appendChild(rangeField)
             break
         //add scaled score cells for all other cells
         default:
+            cell.classList.add("scoreCell")
             cell.innerText = "-"
     }
 
 }
 function addSubjectRow(compulsoryEnglish, rowNum){
-    //let row = document.createElement("div")
-    //row.classList.add("row")
+    let row = addRow("subjectRow")
+    if(rowNum == 0){
+        //only the top card captions its inputs, standing in for the hidden header row on mobile
+        row.classList.add("firstSubjectRow")
+    }
     rows.push([])
     let subjectObj = new Subject(compulsoryEnglish)
     subjects.push(subjectObj)
@@ -278,95 +315,133 @@ function addSubjectRow(compulsoryEnglish, rowNum){
         createSubjectCell(i, cell, subjectObj, rowNum)
         rows[rows.length-1].push(cell)
         cell.classList.add("cell")
-        container.appendChild(cell)
+        cell.dataset.label = shortHeaders[i]
+        row.appendChild(cell)
         subjectObj.cells.push(cell)
         
     }
 }
 function addStaticRow(headers){
+    let row = addRow("headerRow")
     for(let i = 0; i < headers.length; i++){
         let cell = document.createElement("div")
         cell.innerText = headers[i]
         cell.classList.add("cell")
         cell.classList.add("headerCells")
-        container.appendChild(cell)
+        row.appendChild(cell)
     }
 }
-function addAggregateRow(){
-
-    for(let i = 0; i < elementsPerRow; i++){
+function addAggregateRow(parent){
+    let row = addRow("aggregateRow", parent)
+    //column 1 is filled in by layoutAdjustmentFactor
+    for(let i = 1; i < elementsPerRow; i++){
         let cell = document.createElement("div")
         cell.classList.add("cell")
-        if (i == 0){
-            cell.innerText = "Adjustment Factor"
-        }
+        cell.dataset.label = shortHeaders[i]
         if(i==1){
             cell.classList.add("headerCells")
+            cell.classList.add("rowLabel")
             cell.innerText = "Aggregate"
         }
-        container.appendChild(cell)
+        row.appendChild(cell)
         if(i > 1){
+            cell.classList.add("valueCell")
             aggregateRowCells.push(cell)
         }  
     }
+    return row
 }
-function addAtarEstimateRow(){
-    for(let i = 0; i < elementsPerRow; i++){
+function createAdjustmentFactor(){
+    //two cells, because on desktop they belong in column 1 of the aggregate and
+    //ATAR rows respectively, exactly as they always have
+    adjustmentTextCell = document.createElement("div")
+    adjustmentTextCell.classList.add("cell")
+    adjustmentSliderCell = document.createElement("div")
+    adjustmentSliderCell.classList.add("cell")
+
+    let label = document.createElement("div")
+    label.className = "adjustmentLabel"
+    label.innerText = "Adjustment Factor"
+
+    let hint = document.createElement("div")
+    hint.className = "adjustmentHint"
+    hint.innerText = "Extra points from a uni extension subject. Not sure? Leave it at 0."
+
+    let div = document.createElement("div")
+    div.className = "adjustmentFactor"
+
+    let adjustmentFactorText = document.createElement("span")
+    adjustmentFactorText.innerText = 0
+    if(localStorage.getItem("adjustmentFactor")){
+        adjustmentFactorText.innerText = localStorage.getItem("adjustmentFactor")
+    }
+
+    let rangeField = document.createElement("input")
+    rangeField.type = "range"
+    rangeField.min = 0
+    rangeField.max = 5
+    rangeField.value = 0
+    rangeField.setAttribute("aria-label", "Adjustment factor")
+
+    if(localStorage.getItem("adjustmentFactor")){
+        rangeField.value = localStorage.getItem("adjustmentFactor")
+    }
+    adjustmentFactor = parseFloat(rangeField.value)
+
+    rangeField.step = 0.5
+    rangeField.addEventListener("input", (event) => {
+        //adjustment factor to number
+        adjustmentFactor = parseFloat(event.target.value)
+        adjustmentFactorText.innerText = adjustmentFactor
+        populatePage()
+    })
+
+    div.appendChild(rangeField)
+    div.appendChild(adjustmentFactorText)
+
+    adjustmentTextCell.appendChild(label)
+    adjustmentTextCell.appendChild(hint)
+    adjustmentSliderCell.appendChild(div)
+}
+//On desktop the two cells sit in the results grid where they always have. On
+//mobile they move into a card of their own, so they are not swept into the
+//sticky ATAR panel.
+function layoutAdjustmentFactor(){
+    if(mobileLayout.matches){
+        adjustmentRow.appendChild(adjustmentTextCell)
+        adjustmentRow.appendChild(adjustmentSliderCell)
+    }
+    else {
+        aggregateRow.insertBefore(adjustmentTextCell, aggregateRow.firstChild)
+        atarRow.insertBefore(adjustmentSliderCell, atarRow.firstChild)
+    }
+}
+function addAtarEstimateRow(parent){
+    let row = addRow("atarRow", parent)
+    //column 1 is filled in by layoutAdjustmentFactor
+    for(let i = 1; i < elementsPerRow; i++){
         let cell = document.createElement("div")
         cell.classList.add("cell")
-        if (i == 0){
-            let div = document.createElement("div")
-            div.className = "adjustmentFactor"
-
-            let adjustmentFactorText = document.createElement("span")
-            adjustmentFactorText.innerText = 0
-            if(localStorage.getItem("adjustmentFactor")){
-                adjustmentFactorText.innerText = localStorage.getItem("adjustmentFactor")
-            }
-
-            let rangeField = document.createElement("input")
-            rangeField.type = "range"
-            rangeField.min = 0
-            rangeField.max = 5
-            rangeField.value = 0
-
-            if(localStorage.getItem("adjustmentFactor")){
-                rangeField.value = localStorage.getItem("adjustmentFactor")
-            }
-            adjustmentFactor = parseFloat(rangeField.value)
-
-            rangeField.step = 0.5
-            rangeField.addEventListener("input", (event) => {
-                //adjustment factor to number
-                adjustmentFactor = parseFloat(event.target.value)
-                adjustmentFactorText.innerText = adjustmentFactor
-                populatePage()
-            })
-
-
-
-            cell.appendChild(div)
-            div.appendChild(rangeField)
-            div.appendChild(adjustmentFactorText)
-
-        }
+        cell.dataset.label = shortHeaders[i]
         if(i==1){
             cell.classList.add("headerCells")
+            cell.classList.add("rowLabel")
             cell.innerText = "ATAR"
         }
-        container.appendChild(cell)
+        row.appendChild(cell)
         if(i > 1){
+            cell.classList.add("valueCell")
             atarRowCells.push(cell)
         }  
     }
-
+    return row
 }
 function resetCalculator(){
     localStorage.clear();
     location.reload();
 }
 async function setup() {
-    addStaticRow(["Subject", "Raw Score", "2021 Scaled SS", "2022 Scaled SS", "2023 Scaled SS", "2024 Scaled SS", "2025 Scaled SS"])
+    addStaticRow(["Subject", "Raw Score"].concat(years.map(year => `${year} Scaled SS`)))
 
     const [scalingReportData, aggregateToAtarData] = await Promise.all([
         fetch("jsons/ScalingReport.min.json").then(res => res.json()),
@@ -380,8 +455,19 @@ async function setup() {
         //first row is compulsory english so i==0 is true for first column
         addSubjectRow(i==0, i)
     }
-    addAggregateRow()
-    addAtarEstimateRow()
+    //empty on desktop; on mobile it becomes the adjustment factor card
+    adjustmentRow = addRow("adjustmentRow")
+    createAdjustmentFactor()
+
+    let results = document.createElement("div")
+    results.classList.add("results")
+    container.appendChild(results)
+    aggregateRow = addAggregateRow(results)
+    atarRow = addAtarEstimateRow(results)
+
+    layoutAdjustmentFactor()
+    mobileLayout.addEventListener("change", layoutAdjustmentFactor)
+
     populatePage()
 }
 

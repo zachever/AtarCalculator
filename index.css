@@ -3,6 +3,11 @@
     --light-blue: #096dd2;
     --grid: rgba(128, 128, 128, 0.25);
     --highlighter: rgba(143, 208, 100, 0.68);
+    /* readable version of the highlighter, for small text on white */
+    --highlighter-strong: #5f9c33;
+    --ink: #1f2933;
+    --muted: #7a8493;
+    --tint: #f4f8ef;
 }
 * {
     font-family: "Playpen Sans", cursive;
@@ -18,8 +23,15 @@ html, body {
 
 body {
     text-align: center;
-    background-size: 3vh 3vh; 
-    scale: calc(100vw / 1200);   
+    background-size: 3vh 3vh;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* the whole-page shrink only makes sense for the fixed 1300px desktop layout */
+@media (min-width: 901px) {
+    body {
+        scale: calc(100vw / 1200);
+    }
 }
 
 .extras {
@@ -46,6 +58,15 @@ body {
     display: flex;
     justify-content: left;
     align-items: center;
+}
+
+/* On desktop the adjustment factor cells sit in column 1 of the aggregate and
+   ATAR rows, so .adjustmentRow is empty and renders nothing. On mobile
+   layoutAdjustmentFactor moves them into it and it becomes a card. */
+
+/* the plain-English explainer is a mobile affordance only */
+.adjustmentHint {
+    display: none;
 }
 
 input[type="text"], input[type="number"] {
@@ -95,6 +116,11 @@ button {
     border: 3px solid var(--highlighter);
     margin: auto;
 }
+/* rows exist so mobile can turn them into cards; on desktop they dissolve
+   back into the one big grid they have always been */
+.row, .results {
+    display: contents;
+}
 .headerCells {
     color: var(--highlighter);
     font-size: 20px;
@@ -105,11 +131,13 @@ button {
     position: absolute;
     height: 200px;
     width:300px;
-    overflow: scroll;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background-color: white;
     box-shadow: #0003 0 2px 8px;
     border: var(--highlighter) 3px solid;
     border-radius: 10px;
+    z-index: 50;
 }
 .dropdown > div{
     cursor: pointer;
@@ -119,6 +147,7 @@ button {
 .cell{
     text-align: center;
     margin: 5px;
+    position: relative;
 }
 
 footer {
@@ -130,6 +159,346 @@ footer {
 }
 footer a {
     color: var(--highlighter);
+}
+
+/* ---------------------------------------------------------------- */
+/* Mobile / narrow tablet: one card per row instead of a 1300px grid */
+/* ---------------------------------------------------------------- */
+@media (max-width: 900px) {
+    body {
+        overflow-x: hidden;
+        color: var(--ink);
+        background-size: 22px 22px;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        margin: 8px auto 4px;
+        padding: 0 16px;
+        box-sizing: border-box;
+    }
+
+    .main {
+        width: auto;
+        /* keep the cards phone-shaped and centred on wider tablets */
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 0 12px calc(16px + env(safe-area-inset-bottom));
+        box-sizing: border-box;
+    }
+
+    #container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: auto;
+        padding: 0;
+        background-color: transparent;
+        border: none;
+        border-radius: 0;
+    }
+
+    /* every row becomes a card */
+    .row {
+        display: grid;
+        background-color: white;
+        border: 2px solid var(--highlighter);
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: 0 1px 3px rgba(25, 38, 70, 0.06);
+    }
+
+    .cell {
+        margin: 0;
+    }
+
+    /* the header row's labels live on each cell's data-label instead */
+    .headerRow {
+        display: none;
+    }
+
+    /* --- subject card: name + score on one line, the years underneath --- */
+    .subjectRow {
+        grid-template-columns: repeat(10, 1fr);
+        gap: 8px 6px;
+        position: relative;
+    }
+    /* raise the card being edited so its dropdown covers the cards below */
+    .subjectRow:focus-within {
+        z-index: 60;
+    }
+
+    .subjectCell {
+        grid-column: span 8;
+    }
+    .rawScoreCell {
+        grid-column: span 2;
+    }
+    /* the hidden header row's captions, shown once at the top of the list */
+    .firstSubjectRow .subjectCell,
+    .firstSubjectRow .rawScoreCell {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .firstSubjectRow .subjectCell::before,
+    .firstSubjectRow .rawScoreCell::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+    .firstSubjectRow .subjectCell::before {
+        padding-left: 2px;
+        text-align: left;
+    }
+    .scoreCell {
+        grid-column: span 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        padding: 6px 2px;
+        border-radius: 10px;
+        background-color: var(--tint);
+        font-size: 15px;
+        line-height: 1.1;
+    }
+    .scoreCell::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
+    .subjectRow input[type="text"],
+    .subjectRow input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+        /* 16px keeps iOS Safari from zooming in on focus */
+        font-size: 16px;
+        padding: 11px 10px;
+        background-color: white;
+        color: var(--ink);
+        touch-action: manipulation;
+    }
+    .subjectRow input[type="text"] {
+        text-align: left;
+    }
+    .subjectRow input:focus {
+        outline: none;
+        border-color: var(--highlighter-strong);
+        box-shadow: 0 0 0 3px rgba(143, 208, 100, 0.3);
+    }
+    input, button, a {
+        -webkit-tap-highlight-color: rgba(143, 208, 100, 0.25);
+    }
+    .subjectRow input[type="text"]::placeholder {
+        color: var(--muted);
+        font-weight: 400;
+    }
+    .subjectRow input[type="number"] {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+    /* spinners eat most of a phone-width column */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    /* --- subject search dropdown --- */
+    .dropdown {
+        top: calc(100% + 6px);
+        left: 0;
+        width: 100%;
+        height: auto;
+        max-height: 45vh;
+        border-width: 2px;
+        box-shadow: 0 8px 24px rgba(25, 38, 70, 0.18);
+        overscroll-behavior: contain;
+    }
+    .dropdown > div {
+        text-align: left;
+        font-size: 15px;
+        padding: 12px 14px;
+        border-bottom: 1px solid #eef2e9;
+    }
+    .dropdown > div:last-child {
+        border-bottom: none;
+    }
+    .dropdown > div:active {
+        background-color: var(--tint);
+    }
+
+    /* --- results panel: adjustment factor + a tile per year, kept in view --- */
+    .results {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        column-gap: 6px;
+        row-gap: 0;
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        background-color: white;
+        border: 2px solid var(--highlighter);
+        border-radius: 14px;
+        padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -2px 12px rgba(25, 38, 70, 0.08);
+    }
+    .aggregateRow, .atarRow {
+        display: contents;
+    }
+
+    /* the adjustment factor is its own card, and deliberately not sticky */
+    .adjustmentRow .cell {
+        grid-column: auto;
+        text-align: left;
+        margin: 0;
+    }
+    .adjustmentLabel {
+        font-size: 14px;
+        color: var(--ink);
+    }
+    .adjustmentHint {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--muted);
+        margin: 3px 0 8px;
+    }
+    .adjustmentFactor {
+        gap: 12px;
+    }
+    input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: 1;
+        height: 28px;
+        margin: 0;
+        background: transparent;
+        touch-action: manipulation;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 3px;
+        background: #e4eed8;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 26px;
+        height: 26px;
+        margin-top: -10px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--highlighter-strong);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    input[type="range"]::-moz-range-track {
+        height: 6px;
+        border-radius: 3px;
+        background: #e4eed8;
+    }
+    input[type="range"]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        border: 3px solid var(--highlighter-strong);
+    }
+    .adjustmentFactor span {
+        min-width: 28px;
+        text-align: right;
+        font-size: 15px;
+        color: var(--highlighter-strong);
+    }
+    /* the ATAR heading is supplied by .results::before below */
+    .atarRow .rowLabel {
+        display: none;
+    }
+    /* each band of numbers gets its own caption, so it is obvious which is which */
+    .results::before,
+    .aggregateRow .rowLabel {
+        grid-column: 1 / -1;
+        text-align: left;
+        font-size: 12px;
+        color: var(--muted);
+    }
+    .results::before {
+        content: "Estimated ATAR";
+        grid-row: 1;
+        padding-bottom: 4px;
+    }
+    .aggregateRow .rowLabel {
+        grid-row: 3;
+        padding: 9px 0 4px;
+    }
+
+    /* a year tile per column: the year and its ATAR */
+    .atarRow .valueCell {
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+        padding: 6px 2px;
+        background-color: var(--tint);
+        border-radius: 10px;
+        font-size: 16px;
+        line-height: 1.1;
+        color: var(--highlighter-strong);
+    }
+    .atarRow .valueCell::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+    /* the aggregates those ATARs came from */
+    .aggregateRow .valueCell {
+        grid-row: 4;
+        padding: 5px 2px;
+        background-color: var(--tint);
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 1.1;
+        color: var(--muted);
+    }
+
+    /* --- reset button + footer --- */
+    button {
+        display: block;
+        width: 100%;
+        margin: 14px auto 0;
+        padding: 13px 20px;
+        font-size: 17px;
+        border-width: 2px;
+        border-radius: 12px;
+        color: var(--highlighter-strong);
+        touch-action: manipulation;
+    }
+    footer {
+        font-size: 14px;
+        color: var(--highlighter-strong);
+        padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+    }
+    footer h3 {
+        margin: 0;
+        font-size: 14px;
+    }
+    footer a {
+        color: var(--highlighter-strong);
+    }
 }
 
 /* Input Switch https://www.w3schools.com/howto/howto_css_switch.asp*/
