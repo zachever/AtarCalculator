@@ -235,6 +235,48 @@ function handleTextActivation(event, subjectObj){
         })
     }
 }
+//Tapping a two digit number into a narrow box is the fiddliest part of the
+//phone layout, so the score can also be nudged a point at a time. Tapping the
+//number itself still selects it, ready to be typed over.
+function createStepButton(input, direction, label){
+    let button = document.createElement("button")
+    button.type = "button"
+    button.classList.add("stepButton")
+    button.innerText = direction > 0 ? "+" : "\u2212"
+    button.setAttribute("aria-label", label)
+
+    let repeatTimer = undefined
+    let step = () => {
+        let value = parseInt(input.value === "" ? input.dataset.previous : input.value)
+        if(isNaN(value)){
+            value = 0
+        }
+        let stepped = Math.min(50, Math.max(0, value + direction))
+        if(stepped == value){
+            return
+        }
+        input.value = stepped
+        input.placeholder = ""
+        input.dispatchEvent(new Event("input", {bubbles: true}))
+    }
+    let stopRepeating = () => {
+        clearTimeout(repeatTimer)
+        clearInterval(repeatTimer)
+        repeatTimer = undefined
+    }
+    button.addEventListener("pointerdown", (event) => {
+        //keeps the tap from focusing the button or firing a second step on click
+        event.preventDefault()
+        step()
+        repeatTimer = setTimeout(() => {
+            repeatTimer = setInterval(step, 90)
+        }, 400)
+    })
+    for(let eventName of ["pointerup", "pointercancel", "pointerleave"]){
+        button.addEventListener(eventName, stopRepeating)
+    }
+    return button
+}
 function getSubjectWithName(subjectName){
     let allSubjects = getValidSubjects("")
     for(let i = 0; i < allSubjects.length; i++){
@@ -275,6 +317,25 @@ function createSubjectCell(columnIndex, cell, subjectObj, rowNum){
             let rangeField = document.createElement("input")
             rangeField.type = "number"
             rangeField.setAttribute("inputmode", "numeric")
+            //On a phone the caret lands wherever the tap happened, so a typed score
+            //interleaves with the old one. Emptying the box on focus makes it ready
+            //to type into; the old score stays on as a placeholder until replaced,
+            //and comes back if the box is left empty.
+            rangeField.addEventListener("focus", () => {
+                if(!mobileLayout.matches || rangeField.value === ""){
+                    return
+                }
+                rangeField.dataset.previous = rangeField.value
+                rangeField.placeholder = rangeField.value
+                rangeField.value = ""
+            })
+            rangeField.addEventListener("blur", () => {
+                rangeField.placeholder = ""
+                if(rangeField.value === ""){
+                    rangeField.value = rangeField.dataset.previous || 0
+                    rangeField.dispatchEvent(new Event("input", {bubbles: true}))
+                }
+            })
             rangeField.setAttribute("aria-label", "Raw study score")
             rangeField.min = 0
             rangeField.max = 50
@@ -291,7 +352,10 @@ function createSubjectCell(columnIndex, cell, subjectObj, rowNum){
                 populatePage()
             })
             cell.classList.add("rawScoreCell")
+            //hidden on desktop, where the keyboard is not the bottleneck
+            cell.appendChild(createStepButton(rangeField, -1, "Lower study score"))
             cell.appendChild(rangeField)
+            cell.appendChild(createStepButton(rangeField, 1, "Raise study score"))
             break
         //add scaled score cells for all other cells
         default:

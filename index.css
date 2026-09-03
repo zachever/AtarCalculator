@@ -64,8 +64,9 @@ body {
    ATAR rows, so .adjustmentRow is empty and renders nothing. On mobile
    layoutAdjustmentFactor moves them into it and it becomes a card. */
 
-/* the plain-English explainer is a mobile affordance only */
-.adjustmentHint {
+/* the plain-English explainer and the score steppers are mobile affordances */
+.adjustmentHint,
+.stepButton {
     display: none;
 }
 
@@ -232,14 +233,40 @@ footer a {
     }
 
     .subjectCell {
-        grid-column: span 8;
+        grid-column: span 6;
     }
+    /* minus, the score itself, plus */
     .rawScoreCell {
-        grid-column: span 2;
+        grid-column: span 4;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: stretch;
+        gap: 4px;
+    }
+    .stepButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: auto;
+        min-height: 44px;
+        margin: 0;
+        padding: 0;
+        font-size: 22px;
+        line-height: 1;
+        border: 2px solid var(--highlighter);
+        border-radius: 10px;
+        background-color: white;
+        color: var(--highlighter-strong);
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    .stepButton:active {
+        background-color: var(--tint);
     }
     /* the hidden header row's captions, shown once at the top of the list */
-    .firstSubjectRow .subjectCell,
-    .firstSubjectRow .rawScoreCell {
+    .firstSubjectRow .subjectCell {
         display: flex;
         flex-direction: column;
         gap: 3px;
@@ -254,6 +281,11 @@ footer a {
     .firstSubjectRow .subjectCell::before {
         padding-left: 2px;
         text-align: left;
+    }
+    .firstSubjectRow .rawScoreCell::before {
+        grid-column: 1 / -1;
+        text-align: center;
+        margin-bottom: -1px;
     }
     .scoreCell {
         grid-column: span 2;
@@ -297,7 +329,8 @@ footer a {
     input, button, a {
         -webkit-tap-highlight-color: rgba(143, 208, 100, 0.25);
     }
-    .subjectRow input[type="text"]::placeholder {
+    .subjectRow input[type="text"]::placeholder,
+    .subjectRow input[type="number"]::placeholder {
         color: var(--muted);
         font-weight: 400;
     }
@@ -321,6 +354,8 @@ footer a {
         top: calc(100% + 6px);
         left: 0;
         width: 100%;
+        min-width: 240px;
+        max-width: calc(100vw - 48px);
         height: auto;
         max-height: 45vh;
         border-width: 2px;
