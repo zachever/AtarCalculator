@@ -8,6 +8,9 @@
     --ink: #1f2933;
     --muted: #7a8493;
     --tint: #f4f8ef;
+    /* lines drawn onto the dotted page */
+    --pencil: rgba(31, 41, 51, 0.28);
+    --pencil-light: rgba(31, 41, 51, 0.13);
 }
 * {
     font-family: "Playpen Sans", cursive;
@@ -25,13 +28,6 @@ body {
     text-align: center;
     background-size: 3vh 3vh;
     -webkit-text-size-adjust: 100%;
-}
-
-/* the whole-page shrink only makes sense for the fixed 1300px desktop layout */
-@media (min-width: 901px) {
-    body {
-        scale: calc(100vw / 1200);
-    }
 }
 
 .extras {
@@ -162,6 +158,378 @@ footer a {
     color: var(--highlighter);
 }
 
+/* spinners are clumsy at any size; the +/- step buttons replace them */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* adjustment factor slider, shared by both layouts */
+.adjustmentFactor {
+    gap: 12px;
+}
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    touch-action: manipulation;
+    cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: #e4eed8;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -10px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--highlighter-strong);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: #e4eed8;
+}
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--highlighter-strong);
+}
+.adjustmentFactor span {
+    min-width: 28px;
+    text-align: right;
+    font-size: 15px;
+    color: var(--highlighter-strong);
+}
+
+.tagline {
+    display: none;
+}
+
+/* reset + footer, shared by both layouts: quiet, so the calculator stays
+   the focus; each layout only decides where they sit */
+.main > button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px 9px 15px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    /* between --muted and --ink: quiet, but clearly a control */
+    color: #4d5866;
+    background-color: transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+/* a drawn "undo" arrow; the handwriting font has no glyph for one */
+.main > button::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v6h6'/%3E%3Cpath d='M3.5 15a9 9 0 1 0 2.1-9.4L3 10'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4v6h6'/%3E%3Cpath d='M3.5 15a9 9 0 1 0 2.1-9.4L3 10'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.main > button:hover, .main > button:active {
+    color: var(--highlighter-strong);
+    background-color: rgba(143, 208, 100, 0.15);
+}
+footer {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+}
+footer h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+footer a {
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 1px 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+footer a:hover {
+    color: var(--highlighter-strong);
+    background-color: rgba(143, 208, 100, 0.15);
+}
+
+/* ---------------------------------------------------------------- */
+/* Desktop: the table on frosted glass over the page, the ATARs highlighted */
+/* ---------------------------------------------------------------- */
+@media (min-width: 901px) {
+    /* vertical spacing shrinks with the window height, so a 16:9 laptop
+       still shows the ATAR without scrolling; tall screens get the full size */
+    :root {
+        --row-pad: clamp(2px, 0.9vh - 3px, 9px);
+        --input-pad: clamp(4px, 0.9vh - 2px, 9px);
+    }
+    body {
+        color: var(--ink);
+        padding: clamp(8px, 3vh, 28px) 24px 0;
+        box-sizing: border-box;
+        background-size: 26px 26px;
+    }
+
+    img {
+        display: block;
+        width: auto;
+        max-width: 70%;
+        height: clamp(56px, 13vh - 20px, 124px);
+        margin: 0 auto;
+    }
+    .tagline {
+        display: block;
+        margin: 0 auto clamp(10px, 3vh, 30px);
+        font-size: clamp(14px, 1.8vh, 17px);
+        font-weight: 500;
+        color: var(--muted);
+    }
+
+    .main {
+        width: auto;
+        max-width: 1180px;
+    }
+
+    /* --- frosted glass over the page: the dots blur and fade behind the
+       numbers instead of clashing with them --- */
+    #container {
+        width: auto;
+        grid-template-columns: minmax(220px, 2.3fr) minmax(150px, 1.4fr) repeat(5, minmax(0, 1fr));
+        padding: clamp(12px, 2.6vh, 26px) 28px clamp(14px, 3.4vh, 34px);
+        border: 1px solid rgba(143, 208, 100, 0.45);
+        border-radius: 22px;
+        background-color: rgba(255, 255, 255, 0.8);
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+        box-shadow:
+            0 1px 2px rgba(25, 38, 70, 0.04),
+            0 12px 36px -12px rgba(25, 38, 70, 0.14);
+    }
+
+    /* rows become real grid rows so they can carry the pencil lines */
+    .row, .results {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+    }
+    .adjustmentRow {
+        display: none;
+    }
+    .cell {
+        margin: 0 6px;
+    }
+
+    /* --- column headings, swiped with the highlighter --- */
+    .headerRow {
+        align-items: end;
+        padding-bottom: clamp(6px, 1.2vh, 12px);
+        border-bottom: 2px solid var(--pencil);
+    }
+    .headerCells {
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .headerRow .cell span {
+        padding: 0 6px;
+        border-radius: 4px 10px 6px 12px;
+        background-image: linear-gradient(transparent 55%, rgba(143, 208, 100, 0.5) 55%, rgba(143, 208, 100, 0.5) 92%, transparent 92%);
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+
+    /* --- a light pencil line under each subject --- */
+    .subjectRow {
+        position: relative;
+        padding: var(--row-pad) 0;
+        border-bottom: 2px dashed var(--pencil-light);
+        border-radius: 10px 10px 0 0;
+        transition: background-color 0.15s ease;
+    }
+    /* the last subject's line matches the one under the headings, closing
+       off the subjects and marking where the results start */
+    .subjectRow:has(+ .adjustmentRow) {
+        border-bottom: 2px solid var(--pencil);
+    }
+    .subjectRow:hover {
+        background-color: rgba(143, 208, 100, 0.12);
+    }
+    /* raise the row being edited so its dropdown covers the rows below */
+    .subjectRow:focus-within {
+        z-index: 20;
+    }
+
+    input[type="text"], input[type="number"] {
+        box-sizing: border-box;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink);
+        background-color: white;
+        border: 2px solid #dbe8cf;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:hover, input[type="number"]:hover {
+        border-color: var(--highlighter);
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+        outline: none;
+        border-color: var(--highlighter-strong);
+        box-shadow: 0 0 0 4px rgba(143, 208, 100, 0.25);
+    }
+    input::placeholder {
+        color: var(--muted);
+        font-weight: 500;
+    }
+    .subjectCell input {
+        width: 100%;
+        padding: var(--input-pad) 14px;
+        text-align: left;
+    }
+
+    /* minus, the score itself, plus */
+    .rawScoreCell {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        gap: 6px;
+    }
+    .rawScoreCell input {
+        width: 58px;
+        padding: var(--input-pad) 0;
+        font-variant-numeric: tabular-nums;
+    }
+    .stepButton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        margin: 0;
+        padding: 0;
+        font-size: 18px;
+        line-height: 1;
+        border: 2px solid transparent;
+        border-radius: 9px;
+        background-color: transparent;
+        color: var(--muted);
+        user-select: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .stepButton:hover {
+        background-color: var(--tint);
+        color: var(--highlighter-strong);
+    }
+
+    .scoreCell, .valueCell {
+        font-size: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+    .scoreCell {
+        color: var(--ink);
+    }
+
+    /* --- subject search dropdown --- */
+    .dropdown {
+        top: calc(100% + 6px);
+        left: 0;
+        width: max(100%, 320px);
+        height: auto;
+        max-height: 300px;
+        padding: 6px;
+        box-sizing: border-box;
+        border: 2px solid var(--highlighter);
+        border-radius: 12px;
+        box-shadow: 0 14px 32px -8px rgba(25, 38, 70, 0.25);
+        overscroll-behavior: contain;
+    }
+    .dropdown > div {
+        text-align: left;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+    .dropdown > div:hover {
+        background-color: var(--tint);
+        color: var(--highlighter-strong);
+    }
+
+    /* --- the answer: the table's last rows, each ATAR highlighted
+       straight under its own year --- */
+    .results {
+        margin-top: clamp(6px, 1.6vh, 14px);
+        padding-top: clamp(8px, 1.8vh, 16px);
+        row-gap: clamp(4px, 1.2vh, 12px);
+    }
+    .rowLabel {
+        font-size: 15px;
+        color: var(--muted);
+    }
+    .aggregateRow .valueCell {
+        color: var(--muted);
+        font-size: 16px;
+    }
+    .atarRow .rowLabel {
+        color: var(--ink);
+        font-size: 18px;
+    }
+    .atarRow .valueCell {
+        justify-self: center;
+        padding: 0 clamp(4px, 0.7vw, 10px);
+        font-size: clamp(20px, 2vw, 26px);
+        font-weight: 700;
+        color: var(--ink);
+        border-radius: 6px 14px 8px 12px;
+        background-image: linear-gradient(transparent 38%, var(--highlighter) 38%, var(--highlighter) 90%, transparent 90%);
+    }
+
+    .adjustmentRow .cell, .aggregateRow > .cell:first-child, .atarRow > .cell:first-child {
+        text-align: left;
+    }
+    .aggregateRow > .cell:first-child, .atarRow > .cell:first-child {
+        margin-right: 24px;
+    }
+    .adjustmentLabel {
+        font-size: 14px;
+    }
+    .adjustmentHint {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--muted);
+        margin-top: 2px;
+    }
+
+    /* reset tucks under the right-hand corner of the calculator */
+    .main > button {
+        margin: 12px 0 0 auto;
+    }
+    footer {
+        padding: 24px 0 32px;
+    }
+}
+
 /* ---------------------------------------------------------------- */
 /* Mobile / narrow tablet: one card per row instead of a 1300px grid */
 /* ---------------------------------------------------------------- */
@@ -206,10 +574,12 @@ footer a {
     .row {
         display: grid;
         background-color: white;
-        border: 2px solid var(--highlighter);
-        border-radius: 14px;
+        border: 1px solid rgba(143, 208, 100, 0.45);
+        border-radius: 16px;
         padding: 10px;
-        box-shadow: 0 1px 3px rgba(25, 38, 70, 0.06);
+        box-shadow:
+            0 1px 2px rgba(25, 38, 70, 0.04),
+            0 6px 18px -10px rgba(25, 38, 70, 0.14);
     }
 
     .cell {
@@ -254,7 +624,7 @@ footer a {
         padding: 0;
         font-size: 22px;
         line-height: 1;
-        border: 2px solid var(--highlighter);
+        border: 1.5px solid #dbe8cf;
         border-radius: 10px;
         background-color: white;
         color: var(--highlighter-strong);
@@ -314,9 +684,11 @@ footer a {
         /* 16px keeps iOS Safari from zooming in on focus */
         font-size: 16px;
         padding: 11px 10px;
+        border: 1.5px solid #dbe8cf;
         background-color: white;
         color: var(--ink);
         touch-action: manipulation;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .subjectRow input[type="text"] {
         text-align: left;
@@ -324,7 +696,7 @@ footer a {
     .subjectRow input:focus {
         outline: none;
         border-color: var(--highlighter-strong);
-        box-shadow: 0 0 0 3px rgba(143, 208, 100, 0.3);
+        box-shadow: 0 0 0 4px rgba(143, 208, 100, 0.25);
     }
     input, button, a {
         -webkit-tap-highlight-color: rgba(143, 208, 100, 0.25);
@@ -338,17 +710,6 @@ footer a {
         padding-left: 2px;
         padding-right: 2px;
     }
-    /* spinners eat most of a phone-width column */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-    input[type="number"] {
-        -moz-appearance: textfield;
-        appearance: textfield;
-    }
-
     /* --- subject search dropdown --- */
     .dropdown {
         top: calc(100% + 6px);
@@ -358,8 +719,9 @@ footer a {
         max-width: calc(100vw - 48px);
         height: auto;
         max-height: 45vh;
-        border-width: 2px;
-        box-shadow: 0 8px 24px rgba(25, 38, 70, 0.18);
+        border-width: 1.5px;
+        border-radius: 14px;
+        box-shadow: 0 14px 32px -8px rgba(25, 38, 70, 0.25);
         overscroll-behavior: contain;
     }
     .dropdown > div {
@@ -384,11 +746,14 @@ footer a {
         position: sticky;
         bottom: 0;
         z-index: 10;
-        background-color: white;
-        border: 2px solid var(--highlighter);
-        border-radius: 14px;
+        /* frosted, like the desktop calculator, so cards blur as they scroll under */
+        background-color: rgba(255, 255, 255, 0.88);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(143, 208, 100, 0.45);
+        border-radius: 16px;
         padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-        box-shadow: 0 -2px 12px rgba(25, 38, 70, 0.08);
+        box-shadow: 0 -6px 24px -10px rgba(25, 38, 70, 0.2);
     }
     .aggregateRow, .atarRow {
         display: contents;
@@ -412,51 +777,6 @@ footer a {
         color: var(--muted);
         margin: 3px 0 8px;
     }
-    .adjustmentFactor {
-        gap: 12px;
-    }
-    input[type="range"] {
-        -webkit-appearance: none;
-        appearance: none;
-        flex: 1;
-        height: 28px;
-        margin: 0;
-        background: transparent;
-        touch-action: manipulation;
-    }
-    input[type="range"]::-webkit-slider-runnable-track {
-        height: 6px;
-        border-radius: 3px;
-        background: #e4eed8;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 26px;
-        height: 26px;
-        margin-top: -10px;
-        border-radius: 50%;
-        background: white;
-        border: 3px solid var(--highlighter-strong);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    }
-    input[type="range"]::-moz-range-track {
-        height: 6px;
-        border-radius: 3px;
-        background: #e4eed8;
-    }
-    input[type="range"]::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: white;
-        border: 3px solid var(--highlighter-strong);
-    }
-    .adjustmentFactor span {
-        min-width: 28px;
-        text-align: right;
-        font-size: 15px;
-        color: var(--highlighter-strong);
-    }
     /* the ATAR heading is supplied by .results::before below */
     .atarRow .rowLabel {
         display: none;
@@ -472,7 +792,12 @@ footer a {
     .results::before {
         content: "Estimated ATAR";
         grid-row: 1;
-        padding-bottom: 4px;
+        justify-self: start;
+        margin-bottom: 5px;
+        padding: 0 4px;
+        color: var(--ink);
+        border-radius: 3px 8px 4px 9px;
+        background-image: linear-gradient(transparent 50%, rgba(143, 208, 100, 0.5) 50%, rgba(143, 208, 100, 0.5) 92%, transparent 92%);
     }
     .aggregateRow .rowLabel {
         grid-row: 3;
@@ -510,29 +835,14 @@ footer a {
         color: var(--muted);
     }
 
-    /* --- reset button + footer --- */
-    button {
-        display: block;
-        width: 100%;
+    /* --- reset button + footer: centred, with a full-size tap target --- */
+    .main > button {
         margin: 14px auto 0;
-        padding: 13px 20px;
-        font-size: 17px;
-        border-width: 2px;
-        border-radius: 12px;
-        color: var(--highlighter-strong);
+        padding: 12px 24px 12px 20px;
         touch-action: manipulation;
     }
     footer {
-        font-size: 14px;
-        color: var(--highlighter-strong);
-        padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
-    }
-    footer h3 {
-        margin: 0;
-        font-size: 14px;
-    }
-    footer a {
-        color: var(--highlighter-strong);
+        padding: 10px 12px calc(16px + env(safe-area-inset-bottom));
     }
 }
 

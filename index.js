@@ -389,7 +389,10 @@ function addStaticRow(headers){
     let row = addRow("headerRow")
     for(let i = 0; i < headers.length; i++){
         let cell = document.createElement("div")
-        cell.innerText = headers[i]
+        //inline, so the desktop highlighter swipe follows the text when it wraps
+        let text = document.createElement("span")
+        text.innerText = headers[i]
+        cell.appendChild(text)
         cell.classList.add("cell")
         cell.classList.add("headerCells")
         row.appendChild(cell)
@@ -444,6 +447,8 @@ function createAdjustmentFactor(){
     rangeField.type = "range"
     rangeField.min = 0
     rangeField.max = 5
+    //the step has to be set before the value, or a saved 1.5 snaps to 2
+    rangeField.step = 0.5
     rangeField.value = 0
     rangeField.setAttribute("aria-label", "Adjustment factor")
 
@@ -452,7 +457,6 @@ function createAdjustmentFactor(){
     }
     adjustmentFactor = parseFloat(rangeField.value)
 
-    rangeField.step = 0.5
     rangeField.addEventListener("input", (event) => {
         //adjustment factor to number
         adjustmentFactor = parseFloat(event.target.value)
@@ -505,7 +509,7 @@ function resetCalculator(){
     location.reload();
 }
 async function setup() {
-    addStaticRow(["Subject", "Raw Score"].concat(years.map(year => `${year} Scaled SS`)))
+    addStaticRow(["Subject", "Raw Score"].concat(years.map(year => `${year}\nScaled SS`)))
 
     const [scalingReportData, aggregateToAtarData] = await Promise.all([
         fetch("jsons/ScalingReport.min.json").then(res => res.json()),
