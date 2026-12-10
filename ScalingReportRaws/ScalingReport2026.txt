@@ -1,0 +1,115 @@
+AC Accounting 30.7 7.2 20 25 31 36 41 46 50
+AH Agricultural & Horticultural Studies 25.4 6.6 15 20 24 29 35 41 50
+AL03 Algorithmics (HESS) 37.8 6.5 25 32 38 42 46 49 51
+IT02 Data Analytics 27.1 7.1 16 21 26 31 37 44 50
+IT03 Software Development 28.9 7.1 18 23 28 34 39 45 50
+AT Art Creative Practice 26.9 7.4 16 21 26 32 38 44 50
+SA Art Making and Exhibiting 26.3 7.3 14 19 25 31 37 44 50
+BI Biology 30.3 7.4 19 25 30 36 41 46 50
+BM Business Management 27.2 7.3 17 22 27 32 38 44 50
+CH Chemistry 33.3 7.3 22 28 34 39 43 47 50
+CC Classical Studies 30.5 7.5 18 24 30 35 41 46 50
+DA Dance 28.7 6.4 19 24 28 32 37 43 50
+DR Drama 28.6 7.2 18 23 28 34 39 44 50
+EC Economics 31.3 7.2 21 26 31 37 42 46 50
+EN English 28.2 7.5 17 22 28 34 39 45 50
+EF English as an Additional Language 26.8 8.0 15 20 26 32 39 45 50
+EG English Language 32.6 7.1 22 27 33 38 42 47 50
+EV Environmental Science 28.2 6.9 18 23 28 33 38 44 50
+XI03 Extended Investigation 33.2 7.0 22 27 32 38 42 46 50
+FT Food Studies 24.0 7.3 14 18 23 29 35 42 50
+GE Geography 28.7 7.4 18 23 28 34 39 45 50
+HH Health and Human Development 26.3 7.3 16 21 26 31 37 43 50
+HI17 Ancient History 26.8 7.9 16 21 27 33 39 45 50
+HA Australian History 27.6 8.5 15 21 27 34 40 46 50
+HR Revolutions 28.8 7.6 18 23 29 34 40 45 50
+IE Industry and Enterprise 23.6 7.4 13 17 22 27 34 41 50
+AI Aboriginal Languages Small Study or no candidates, see Note below
+AR Arabic 29.0 7.5 16 22 28 34 40 46 50
+AM Armenian Small Study or no candidates, see Note below
+AU Auslan Small Study or no candidates, see Note below
+BE Bengali Small Study or no candidates, see Note below
+LO50 Bosnian Small Study or no candidates, see Note below
+LO53 Chin Hakha 26.6 3.2 21 26 30 34 38 43 50
+CN Chinese First Language 32.4 8.0 19 25 32 38 43 47 50
+LO57 Chinese Language Culture and Society 32.9 6.6 22 28 33 38 43 47 50
+CK Chinese Second Language Advanced 36.8 7.0 25 32 38 42 46 49 51
+CL Chinese Second Language 39.9 6.8 29 35 40 45 48 51 53
+AG Classical Greek Small Study or no candidates, see Note below
+LO51 Classical Hebrew Small Study or no candidates, see Note below
+CR Croatian 31.0 6.0 23 29 34 39 44 48 51
+DU Dutch Small Study or no candidates, see Note below
+FP Filipino 29.3 3.7 23 28 32 37 41 45 51
+FR French 39.9 6.6 30 36 41 45 48 51 53
+GN German 38.5 6.1 29 34 39 43 46 49 51
+MG Greek 34.0 6.4 24 29 35 39 44 47 50
+HB Hebrew 39.6 6.7 28 34 40 44 48 51 53
+HI Hindi 36.1 6.8 24 30 36 41 45 48 50
+HU Hungarian Small Study or no candidates, see Note below
+IN Indonesian First Language Small Study or no candidates, see Note below
+IX Indonesian Second Language 36.4 6.6 25 32 37 42 46 48 50
+IL Italian 36.3 6.3 27 32 37 41 44 48 50
+JA Japanese First Language 25.1 6.9 20 25 31 37 42 47 51
+JS Japanese Second Language 37.5 7.1 26 33 38 43 47 50 52
+LO55 Karen 24.7 5.4 19 23 28 33 39 44 51
+KH Khmer 27.6 5.6 15 20 26 31 37 44 50
+KO Korean First Language Small Study or no candidates, see Note below
+KS Korean Second Language 38.6 6.6 25 32 38 44 48 50 52
+LA Latin 45.0 6.6 35 42 47 50 53 54 55
+MA Macedonian 29.6 5.5 20 24 28 32 36 41 50
+PN Persian 27.6 7.9 15 19 24 30 36 42 50
+PO Polish Small Study or no candidates, see Note below
+PG Portuguese Small Study or no candidates, see Note below
+LO49 Punjabi 34.0 7.6 20 28 35 41 46 49 50
+RO Romanian Small Study or no candidates, see Note below
+RU Russian 35.1 6.4 18 26 33 40 45 48 50
+SE Serbian 31.1 4.7 22 26 30 34 38 43 50
+SI Sinhala 33.0 8.7 21 27 33 39 44 48 50
+SP Spanish 35.2 7.4 22 29 35 41 45 48 50
+SW Swedish Small Study or no candidates, see Note below
+TA Tamil Small Study or no candidates, see Note below
+TU Turkish 28.6 6.6 18 22 27 32 37 43 50
+LO54 Vietnamese First Language 30.9 7.6 18 24 30 35 41 46 50
+LO31 Vietnamese Second Language 35.6 6.8 25 31 37 42 45 48 50
+LO52 Yiddish Small Study or no candidates, see Note below
+LS Legal Studies 28.4 7.6 17 23 28 34 40 45 50
+LI Literature 31.3 7.0 21 26 31 36 41 46 50
+MA10 Foundation Mathematics 21.6 6.8 12 16 20 25 32 39 50
+NF General Mathematics 27.8 7.1 18 23 28 33 38 44 50
+NJ Mathematical Methods 34.1 8.3 21 28 35 41 45 49 51
+NS Specialist Mathematics 41.0 8.1 28 36 42 47 51 54 55
+ME Media 26.8 7.1 15 20 26 31 37 44 50
+MD Music Composition 31.9 5.8 21 26 31 35 40 45 50
+MC06 Music Contemporary Performance 27.8 6.8 18 23 28 33 38 44 50
+MC05 Music Inquiry 28.6 6.8 17 22 27 33 39 45 50
+MC04 Music Repertoire Performance 32.2 7.1 22 27 33 37 42 46 50
+OS Outdoor and Environmental Studies 25.4 6.9 16 20 24 30 35 42 50
+PL Philosophy 29.8 7.5 19 24 30 35 41 46 50
+PE Physical Education 27.8 7.3 17 22 27 33 38 44 50
+PH Physics 31.7 7.3 21 26 32 37 42 47 50
+PS06 Politics 31.9 7.1 21 27 32 37 42 46 50
+DT Product Design and Technologies 25.1 7.0 14 18 23 29 36 43 50
+PY Psychology 28.3 7.4 18 23 28 33 39 45 50
+RS Religion and Society 28.4 7.3 18 23 28 34 39 45 50
+SO03 Sociology 25.6 7.7 15 20 25 31 37 44 50
+SE03 Systems Engineering 27.0 7.0 16 21 26 32 38 44 50
+TT Texts and Traditions 28.1 7.7 18 23 28 34 39 45 50
+TS Theatre Studies 29.3 7.2 19 24 29 34 39 45 50
+VC Visual Communication Design 27.1 7.1 16 21 26 32 37 44 50
+BU23 VCE VET Business 24.2 6.9 15 19 23 28 34 41 50
+CT41 VCE VET Community Services 25.0 7.2 14 19 24 29 35 42 50
+MU07 VCE VET Creative and Digital Media 26.4 7.0 16 20 25 30 35 42 50
+DN17 VCE VET Dance 28.1 6.2 19 23 27 31 36 42 50
+EG47 VCE VET Engineering 25.3 6.3 16 20 25 29 34 41 50
+EQ08 VCE VET Equine Studies 27.5 7.1 17 21 25 30 35 41 50
+FN40 VCE VET Furnishing 24.7 6.7 17 21 26 31 36 42 50
+HL08 VCE VET Health (Allied) 25.8 7.4 15 20 25 30 36 43 50
+HL06 VCE VET Health Services Assistance 25.8 7.4 15 20 25 30 36 43 50
+HS63 VCE VET Hospitality 24.8 6.7 15 19 24 29 34 41 50
+HS65 VCE VET Hospitality (Cookery) 24.9 6.9 15 19 24 29 34 41 50
+IN60 VCE VET Information Technology 25.7 6.1 17 21 25 30 35 41 50
+ET16 VCE VET Integrated Technologies 30.0 7.0 20 25 30 35 40 45 50
+LB26 VCE VET Laboratory Skills 28.6 6.5 19 23 28 32 37 43 50
+MI19 VCE VET Music Performance 26.4 6.2 19 22 26 30 35 41 50
+MI30 VCE VET Music Sound Production 26.9 6.5 18 23 27 31 36 42 50
+SR80 VCE VET Sport and Recreation 24.1 6.7 15 19 23 28 33 40 50

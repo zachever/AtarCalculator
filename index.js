@@ -15,7 +15,7 @@ let subjects = []
 let aggregateRowCells = []
 let atarRowCells = []
 
-let startingYear = 2021
+let startingYear = 2022
 
 let adjustmentFactor = 0
 
