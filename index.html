@@ -1,14 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-    <title>VCE ATAR Calculator</title>
-    <meta name="description" content="This VCE ATAR Calculator uses multiple years data to calculate your ATAR using your VCE Study Scores and Adjustment Factors for multiple years.">
-    <meta name="keywords" content="ATAR, ATAR Calculator, VCE, Study Score Calculator, Study Score, VCAA, VCE Calculator, VCAA Calculator, VCE ATAR Calculator, VCE Study Score Calculator, VCE ATAR, VCE Study Score, VCE Scaling, Scaling Calculator, VCE Scaling Calculator, VCE ATAR Study Score Calculator, VCE ATAR Study Score Scaling, Adjustment Factor">
+    <meta charset="UTF-8">
+    <title>VCE ATAR Calculator 2026 | Study Score Scaling Calculator</title>
+    <meta name="description" content="Free VCE ATAR calculator updated with the 2026 VTAC scaling report. Enter your study scores to see your scaled scores, aggregate and estimated ATAR across the last five years.">
     <meta name="author" content="Tezzary">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <meta name="mobile-web-app-capable" content="yes">
-    
+    <link rel="canonical" href="https://vceatarcalculator.com/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="VCE ATAR Calculator">
+    <meta property="og:title" content="VCE ATAR Calculator 2026">
+    <meta property="og:description" content="Enter your VCE study scores to see your scaled scores, aggregate and estimated ATAR, using the 2026 VTAC scaling data.">
+    <meta property="og:url" content="https://vceatarcalculator.com/">
+    <meta property="og:image" content="https://vceatarcalculator.com/atarcalculatortitle.png">
+    <meta property="og:locale" content="en_AU">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CX3BL1TSHF"></script>
@@ -19,15 +28,57 @@
 
         gtag('config', 'G-CX3BL1TSHF');
     </script>
-    <meta charset="UTF-8">
-    <link rel="shortcut icon" type="image/x-icon" href="favicon.png" />
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
     <link href="index.css" rel="stylesheet">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tillana:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Tillana:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@100..800&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebApplication",
+                "name": "VCE ATAR Calculator",
+                "url": "https://vceatarcalculator.com/",
+                "description": "Estimate your ATAR from your VCE study scores using VTAC scaling data from the last five years.",
+                "applicationCategory": "EducationalApplication",
+                "operatingSystem": "Any",
+                "inLanguage": "en-AU",
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "AUD" }
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "How is the VCE ATAR calculated?",
+                        "acceptedAnswer": { "@type": "Answer", "text": "VTAC scales each VCE study score, then adds your best scaled English score, your next three best scaled scores, and 10% of your fifth and sixth scaled scores. That total is your aggregate, which is converted to an ATAR by ranking it against everyone else that year." }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "What aggregate do I need for a 90 ATAR in 2026?",
+                        "acceptedAnswer": { "@type": "Answer", "text": "In 2026 a 90.00 ATAR needed a minimum aggregate of 154.46. A 99.00 needed 191.08, an 80.00 needed 134.92 and a 70.00 needed 119.65." }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Which VCE subjects scale up the most?",
+                        "acceptedAnswer": { "@type": "Answer", "text": "In 2026, Specialist Mathematics, Latin and several languages scaled the most: a study score of 40 in Specialist Mathematics scaled to 51, and 40 in Mathematical Methods scaled to 45." }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "How accurate is this ATAR calculator?",
+                        "acceptedAnswer": { "@type": "Answer", "text": "It uses VTAC's published scaling report and aggregate to ATAR table. The scaling report rounds scaled scores to whole numbers, so the estimate can be off by a small amount. Your official ATAR comes from VTAC." }
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
 </head>
 <body class="dots">
     <div class="extras">
@@ -40,7 +91,7 @@
         </label>
         -->
     </div>
-    <img src="atarcalculatortitle.png" alt="favicon">
+    <h1 class="title"><img src="atarcalculatortitle.png" alt="VCE ATAR Calculator" width="1500" height="300"></h1>
     <p class="tagline">Estimate your ATAR from your study scores, using the last five years of VCAA scaling data.</p>
     <div class="main">
         <div id="container"></div>
@@ -50,6 +101,76 @@
 
     <!-- Place this tag in your head or just before your close body tag. -->
     <script async defer src="https://buttons.github.io/buttons.js"></script>
+
+    <article class="about">
+        <h2>How this VCE ATAR calculator works</h2>
+        <p>Pick your subjects and enter a study score for each. The calculator scales every score using VTAC's scaling report for each of the last five years (2022 to 2026), adds them into an aggregate, and looks up the ATAR that aggregate earned in that year. Seeing five years side by side shows how much your estimate depends on scaling changing from one year to the next.</p>
+
+        <h2>How the ATAR is calculated</h2>
+        <p>Your aggregate is built from your <strong>scaled</strong> study scores, not your raw ones:</p>
+        <ul>
+            <li>your best scaled score from an English study (English, English as an Additional Language, English Language or Literature)</li>
+            <li>plus your next three best scaled scores</li>
+            <li>plus 10% of your fifth and sixth scaled scores, if you have them</li>
+        </ul>
+        <p>VTAC then ranks every student's aggregate to produce the ATAR, from 0 to 99.95 in steps of 0.05. If you did a university extension study, set the <strong>Adjustment Factor</strong> to the increment it adds; otherwise leave it at 0.</p>
+
+        <h2>2026 VCE scaling at a glance</h2>
+        <p>Scaling adjusts study scores so subjects can be compared fairly. Here's what a few common study scores scaled to in 2026:</p>
+        <div class="tableWrap">
+            <table>
+                <thead><tr><th>Subject</th><th>30</th><th>40</th><th>50</th></tr></thead>
+                <tbody>
+                    <tr><td>Specialist Mathematics</td><td>42</td><td>51</td><td>55</td></tr>
+                    <tr><td>Mathematical Methods</td><td>35</td><td>45</td><td>51</td></tr>
+                    <tr><td>Chemistry</td><td>34</td><td>43</td><td>50</td></tr>
+                    <tr><td>Physics</td><td>32</td><td>42</td><td>50</td></tr>
+                    <tr><td>Biology</td><td>30</td><td>41</td><td>50</td></tr>
+                    <tr><td>English</td><td>28</td><td>39</td><td>50</td></tr>
+                    <tr><td>Psychology</td><td>28</td><td>39</td><td>50</td></tr>
+                    <tr><td>General Mathematics</td><td>28</td><td>38</td><td>50</td></tr>
+                    <tr><td>Foundation Mathematics</td><td>20</td><td>32</td><td>50</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Aggregate needed for each ATAR in 2026</h2>
+        <div class="tableWrap">
+            <table>
+                <thead><tr><th>ATAR</th><th>Minimum aggregate</th></tr></thead>
+                <tbody>
+                    <tr><td>99.90</td><td>208.07</td></tr>
+                    <tr><td>99.00</td><td>191.08</td></tr>
+                    <tr><td>95.00</td><td>168.75</td></tr>
+                    <tr><td>90.00</td><td>154.46</td></tr>
+                    <tr><td>85.00</td><td>143.72</td></tr>
+                    <tr><td>80.00</td><td>134.92</td></tr>
+                    <tr><td>70.00</td><td>119.65</td></tr>
+                    <tr><td>60.00</td><td>105.82</td></tr>
+                    <tr><td>50.00</td><td>92.45</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+        <details>
+            <summary>What aggregate do I need for a 90 ATAR?</summary>
+            <p>In 2026 a 90.00 ATAR needed a minimum aggregate of 154.46. The cut-off moves a little each year, which is why the calculator shows five years.</p>
+        </details>
+        <details>
+            <summary>Which VCE subjects scale up the most?</summary>
+            <p>Specialist Mathematics, Latin and many languages scale up the most. In 2026 a 40 in Specialist Mathematics scaled to 51 and a 40 in Mathematical Methods scaled to 45. Choosing subjects only for scaling rarely pays off, though: a high score in a subject you're good at usually beats a lower score in one that scales well.</p>
+        </details>
+        <details>
+            <summary>How accurate is this calculator?</summary>
+            <p>It uses VTAC's published scaling report and aggregate to ATAR table. The scaling report rounds scaled scores to whole numbers while VTAC uses two decimal places, so the estimate can be slightly off. Your official ATAR always comes from VTAC.</p>
+        </details>
+        <details>
+            <summary>Can I use this before I get my study scores?</summary>
+            <p>Yes. Enter the study scores you're expecting to see roughly what ATAR they'd lead to. Your scores are saved in your browser, so you can come back and adjust them.</p>
+        </details>
+    </article>
+
     <footer>
         <h3>Contact:&nbsp;</h3>
         <a href="mailto:tezzary1@gmail.com">tezzary1@gmail.com</a>
